@@ -23,7 +23,7 @@ export class UsersController {
       const user = await this.usersService.signup(requestDTO);
       return user;
     } catch (error) {
-      const message = error.message || '회원가입 요청이 올바르지 않습니다.';
+      const message = error instanceof Error ? error.message : '회원가입 요청이 올바르지 않습니다.';
       if (message.includes('이미 존재하는 이메일')) {
         throw new HttpException({ error: message }, HttpStatus.CONFLICT);
       }
@@ -41,7 +41,8 @@ export class UsersController {
       );
       return user;
     } catch (error) {
-      throw new HttpException({ error: error.message }, HttpStatus.UNAUTHORIZED);
+      const message = error instanceof Error ? error.message : '로그인에 실패했습니다.';
+      throw new HttpException({ error: message }, HttpStatus.UNAUTHORIZED);
     }
   }
 
